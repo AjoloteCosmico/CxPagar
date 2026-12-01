@@ -91,6 +91,7 @@ class RequisitionController extends Controller
 
             if ($path) {
                 $files[] = [
+                    'field' => $field,
                     'name' => basename($path),
                     'path' => $path,
                     'exists' => Storage::disk('public')->exists($path),
@@ -99,6 +100,29 @@ class RequisitionController extends Controller
         }
 
         return view('requisitions.files', compact('requisition', 'files'));
+    }
+
+    public function deleteFile(Request $request, $id, $field)
+    {
+        $requisition = Requisition::findOrFail($id);
+
+        if (!in_array($field, Requisition::FILE_FIELDS, true)) {
+            abort(404);
+        }
+
+        $path = $requisition->{$field};
+
+        if (!$path) {
+            return redirect()->route('requisition.files', $requisition->id)
+                ->with('delete_file', 'Este archivo ya no está adjunto a la requisición.');
+        }
+
+        Storage::disk('public')->delete($path);
+        $requisition->{$field} = null;
+        $requisition->save();
+
+        return redirect()->route('requisition.files', $requisition->id)
+            ->with('delete_file', 'El archivo fue eliminado correctamente.');
     }
 
     public function create($type)

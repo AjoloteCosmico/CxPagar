@@ -40,6 +40,7 @@ Route::group(['middleware' => ['auth']], function()
     Route::post('embarque/postear/{id}', [RequisitionController::class, 'shipment'])->name('embarque_requisicion');
 
     Route::get('requisition/{id}/files', [RequisitionController::class, 'files'])->name('requisition.files');
+    Route::delete('requisition/{id}/files/{field}', [RequisitionController::class, 'deleteFile'])->name('requisition.files.delete');
     
     Route::resource('requisition', RequisitionController::class);
     
