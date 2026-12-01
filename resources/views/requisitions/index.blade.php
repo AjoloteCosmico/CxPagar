@@ -56,6 +56,16 @@
                                         </a>
                                         @endcan
                                     </div>
+                                    @can('VER REQUISICION')
+                                        <div class="col-6 text-center w-10">
+                                            <a href="{{ route('requisition.files', $row->id) }}"
+                                               class="btn btn-blue"
+                                               title="Ver archivos adjuntos"
+                                               aria-label="Ver archivos adjuntos de la requisición {{ $row->invoice }}">
+                                                <i class="fas fa-paperclip"></i>
+                                            </a>
+                                        </div>
+                                    @endcan
                                     @if($row->status == 'CAPTURADO')
                                     <div class="col-6 text-center w-10">
                                         

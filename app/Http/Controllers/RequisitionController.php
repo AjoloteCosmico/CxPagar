@@ -78,6 +78,14 @@ class RequisitionController extends Controller
         return view('requisitions.index', compact('Requisitions','type','title'));
 
     }
+
+    public function files($id)
+    {
+        $requisition = Requisition::findOrFail($id);
+
+        return view('requisitions.files', compact('requisition'));
+    }
+
     public function create($type)
     {
         $Customers = Customer::all()->sortBy('clave');

@@ -38,6 +38,8 @@ Route::middleware(['auth:sanctum', 'verified'])->get('dashboard', [DashboardCont
 Route::group(['middleware' => ['auth']], function()
 {
     Route::post('embarque/postear/{id}', [RequisitionController::class, 'shipment'])->name('embarque_requisicion');
+
+    Route::get('requisition/{id}/files', [RequisitionController::class, 'files'])->name('requisition.files');
     
     Route::resource('requisition', RequisitionController::class);
     
