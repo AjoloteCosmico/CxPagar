@@ -273,6 +273,7 @@
             error.textContent = '';
             if (selectedFiles.files.length + files.length > 5) {
                 error.textContent = 'Solo puedes adjuntar un máximo de 5 archivos.';
+                input.files = selectedFiles.files;
                 return;
             }
 
@@ -284,8 +285,7 @@
         }
 
         input.addEventListener('change', function () {
-            addFiles(input.files);
-            input.value = '';
+            addFiles(Array.prototype.slice.call(input.files));
         });
 
         ['dragenter', 'dragover'].forEach(function (eventName) {
