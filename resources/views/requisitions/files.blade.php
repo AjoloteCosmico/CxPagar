@@ -7,27 +7,24 @@
 @stop
 
 @section('content')
-    @php
-        $files = collect(\App\Models\Requisition::FILE_FIELDS)
-            ->map(function ($field) use ($requisition) {
-                return $requisition->{$field};
-            })
-            ->filter()
-            ->values();
-    @endphp
-
     <div class="container bg-white shadow-sm rounded p-4">
-        @if ($files->isEmpty())
+        @if (empty($files))
             <p class="mb-0 text-muted">No hay archivos disponibles.</p>
         @else
             <ul class="list-group">
-                @foreach ($files as $filePath)
+                @foreach ($files as $file)
                     <li class="list-group-item">
-                        <a href="{{ \Illuminate\Support\Facades\Storage::url($filePath) }}"
-                           target="_blank"
-                           rel="noopener noreferrer">
-                            <i class="fas fa-file-download mr-2"></i>{{ basename($filePath) }}
-                        </a>
+                        @if ($file['exists'])
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($file['path']) }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                <i class="fas fa-file-download mr-2"></i>{{ $file['name'] }}
+                            </a>
+                        @else
+                            <span class="text-danger">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>{{ $file['name'] }} (archivo no encontrado en storage)
+                            </span>
+                        @endif
                     </li>
                 @endforeach
             </ul>

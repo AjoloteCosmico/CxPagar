@@ -42,7 +42,7 @@
                                 <div id="attachment-error" class="text-danger mt-2" role="alert" aria-live="polite"></div>
                                 <ul id="attachment-list" class="attachment-list list-unstyled mt-3 mb-0" aria-live="polite"></ul>
                                 <p class="small text-muted mt-2 mb-0">
-                                    La selección se envía al continuar. El guardado y la gestión permanente se habilitarán en el siguiente paso.
+                                    Los archivos se guardarán al completar la requisición.
                                 </p>
                             </section>
 

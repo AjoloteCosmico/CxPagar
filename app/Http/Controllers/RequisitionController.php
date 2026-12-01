@@ -22,7 +22,9 @@ use App\Models\order_contacts;
 use App\Models\comissions;
 use App\Models\temp_comissions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use App\Models\payments;
 use App\Models\historical_payments;
 use App\Models\signatures;
@@ -82,8 +84,21 @@ class RequisitionController extends Controller
     public function files($id)
     {
         $requisition = Requisition::findOrFail($id);
+        $files = [];
 
-        return view('requisitions.files', compact('requisition'));
+        foreach (Requisition::FILE_FIELDS as $field) {
+            $path = $requisition->{$field};
+
+            if ($path) {
+                $files[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                    'exists' => Storage::disk('public')->exists($path),
+                ];
+            }
+        }
+
+        return view('requisitions.files', compact('requisition', 'files'));
     }
 
     public function create($type)
@@ -251,14 +266,39 @@ class RequisitionController extends Controller
 
     public function partida(Request $request)
     {
-        
+        $request->validate([
+            'files' => 'sometimes|array|max:5',
+            'files.*' => 'file',
+        ]);
+
+        $TempInternalOrders = TempInternalOrder::findOrFail($request->temp_internal_order_id);
+        $uploadSessionKey = 'requisition_files.' . $TempInternalOrders->id;
+        $uploadedFiles = (array) $request->file('files', []);
+        $stagedFilePaths = [];
+
+        foreach ($uploadedFiles as $file) {
+            $path = $file->store('requisitions/' . $TempInternalOrders->id, 'public');
+
+            if (!$path) {
+                Storage::disk('public')->delete($stagedFilePaths);
+                throw new \RuntimeException('No se pudo guardar uno de los archivos adjuntos.');
+            }
+
+            $stagedFilePaths[] = $path;
+        }
+
+        if ($stagedFilePaths) {
+            $previousFilePaths = session()->get($uploadSessionKey, []);
+            session()->put($uploadSessionKey, $stagedFilePaths);
+            Storage::disk('public')->delete($previousFilePaths);
+        }
+
         if($request->shipment == 'Sí'){
             $CustomerShippingAddresses = CustomerShippingAddress::where('id', $request->shipping_address)->first();
         }else{
             $CustomerShippingAddresses = CustomerShippingAddress::where('customer_id', $request->customer_id)->first();
         }
 
-        $TempInternalOrders = TempInternalOrder::where('id', $request->temp_internal_order_id)->first();
         $TempInternalOrders->shipment = $request->shipment;
         $TempInternalOrders->customer_shipping_address_id = $CustomerShippingAddresses->id;
         $TempInternalOrders->save();
@@ -321,6 +361,17 @@ public function recalcular_total($id){
         
         $Id = $request->temp_internal_order_id;
         $TempInternalOrders = TempInternalOrder::find($Id);
+        $stagedFilesSessionKey = 'requisition_files.' . $TempInternalOrders->id;
+        $stagedFilePaths = session()->get($stagedFilesSessionKey, []);
+
+        foreach ($stagedFilePaths as $path) {
+            if (!Storage::disk('public')->exists($path)) {
+                throw ValidationException::withMessages([
+                    'files' => 'Uno de los archivos adjuntos ya no está disponible. Vuelve a cargar los archivos.',
+                ]);
+            }
+        }
+
         $noha=Requisition::whereYear('created_at', $Year)->where('type', $TempInternalOrders->type)->count()+1;
         $TempInternalOrders->subtotal = $request->subtotal;
         $TempInternalOrders->iva = $request->iva;
@@ -390,6 +441,12 @@ public function recalcular_total($id){
             $InternalOrders->authorization_id = 1;
             $InternalOrders->category = $request->category;
             $InternalOrders->description = $request->description;
+
+            foreach (Requisition::FILE_FIELDS as $index => $field) {
+                if (isset($stagedFilePaths[$index])) {
+                    $InternalOrders->{$field} = $stagedFilePaths[$index];
+                }
+            }
 
             $InternalOrders->save();
             $contactos=order_contacts::where('temp_order_id',$TempInternalOrders->id)->get();
@@ -480,6 +537,7 @@ public function recalcular_total($id){
             
             $InternalOrders->save();
             $this->recalcular_total($InternalOrders->id);
+            session()->forget($stagedFilesSessionKey);
             // return pay_contitions con internal order id
             // $InternalOrders->id
             //return redirect()->route('internal_orders.index')->with('create_reg', 'ok');

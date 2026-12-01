@@ -26,6 +26,11 @@
                     <div class="card">
                     
                         <div class="card-body">
+                            @if ($errors->has('files'))
+                                <div class="alert alert-danger" role="alert">
+                                    {{ $errors->first('files') }}
+                                </div>
+                            @endif
                             <div class="row">
                                 <div class="col-sm-12">
            
