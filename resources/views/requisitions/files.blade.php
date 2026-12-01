@@ -36,15 +36,15 @@
 
                         <form action="{{ route('requisition.files.delete', [$requisition->id, $file['field']]) }}"
                               method="POST"
-                              class="ml-3">
+                              class="ml-3 DeleteFile">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
                                     class="btn btn-danger btn-sm"
                                     title="Eliminar archivo"
                                     aria-label="Eliminar {{ $file['name'] }}"
-                                    onclick="return confirm('¿Seguro que deseas eliminar este archivo? Esta acción no se puede deshacer.')">
-                                <i class="fas fa-trash-alt"></i>
+                                    style="display:inline-flex !important;width:38px !important;height:38px !important;padding:0 !important;color:#ffffff !important;background-color:#dc3545 !important;border:1px solid #dc3545 !important;border-radius:0.375rem !important;align-items:center !important;justify-content:center !important;">
+                                <i class="fas fa-trash-alt" style="color:#ffffff !important;font-size:14px !important;"></i>
                             </button>
                         </form>
                     </li>
@@ -52,4 +52,34 @@
             </ul>
         @endif
     </div>
+@stop
+
+@push('js')
+    <script>
+        document.querySelectorAll('.DeleteFile').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const formElement = this;
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "¡No podrás deshacer esta acción!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sí, eliminarlo',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        formElement.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
+
+@section('js')
+<script type="text/javascript" src="{{ asset('vendor/mystylesjs/js/alert_delete_reg.js') }}"></script>
 @stop

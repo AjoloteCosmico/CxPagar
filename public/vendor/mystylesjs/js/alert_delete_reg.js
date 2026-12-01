@@ -14,3 +14,24 @@ $('.DeleteReg').submit(function(e) {
         }
     })
 });
+
+$('.DeleteFile').submit(function(e) {
+    e.preventDefault();
+
+    const form = this;
+
+    Swal.fire({
+        title: '¿Seguro que deseas eliminar este archivo?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Sí, eliminar archivo',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+});
